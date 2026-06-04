@@ -31,7 +31,6 @@ export abstract class StrictEntity<TData, TId = string> extends BaseEntity<TData
         if (!PolicyToken.isAuthorized(token)) {
             throw new UnauthorizedError("Only a DecisionPolicy can create a StrictEntity.");
         }
-        // @ts-ignore
         return new this(id, data);
     }
 }

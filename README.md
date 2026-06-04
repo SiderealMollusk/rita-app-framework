@@ -19,6 +19,9 @@ The authoritative documentation is located in the [docs/architecture/](docs/arch
 - **[The Glossary](docs/architecture/GLOSSARY.md)**: Authoritative dictionary of terminology.
 - **[Parts List](docs/architecture/10_parts_list.md)**: Inventory of all core concepts.
 - **[Contracts & Boundaries](docs/architecture/20_contracts_and_boundaries.md)**: The "Law" of the framework.
+- **[Vocabulary-First App Design](docs/app-authoring/vocabulary-first.md)**: How app language becomes Rita constructs before shared patterns move upstream.
+- **[Consuming Rita From Another Repo](docs/app-authoring/consuming-rita-from-another-repo.md)**: How an app repo can pull Rita in without copying demos or local artifacts.
+- **[Rita-Authored Home-Lab Apps](docs/app-authoring/rita-authored-home-lab-apps.md)**: How Rita-authored apps map to the home-lab `WorkloadApp` contract.
 
 ## Architecture
 

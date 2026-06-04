@@ -1,17 +1,13 @@
 import { UuidIdGenerator } from '../UuidIdGenerator';
 
-jest.mock('uuid', () => ({
-    v4: () => 'mock-uuid'
-}));
-
 describe('UuidIdGenerator', () => {
     it('should generate ID with prefix', () => {
         const gen = new UuidIdGenerator();
-        expect(gen.generate('p')).toBe('p-mock-uuid');
+        expect(gen.generate('p')).toMatch(/^p-[0-9a-f-]{36}$/);
     });
 
     it('should generate ID without prefix', () => {
         const gen = new UuidIdGenerator();
-        expect(gen.generate()).toBe('mock-uuid');
+        expect(gen.generate()).toMatch(/^[0-9a-f-]{36}$/);
     });
 });
