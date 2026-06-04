@@ -32,6 +32,7 @@ export abstract class BaseSecondaryAdapter implements SecondaryPort {
             const error = err as Error;
             Logger.error(`[SecondaryAdapter: ${this.name}] Operation ${operationName} failed`, {
                 traceId: ctx.traceId,
+                summary: `${this.name}.${operationName} failed: ${error.message}`,
                 error: error.message
             });
             span.recordException(error);

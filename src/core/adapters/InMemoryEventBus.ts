@@ -23,6 +23,7 @@ export class InMemoryEventBus implements EventBusPort {
         try {
             Logger.info(`[EventBus] Publishing event: ${event.name}`, {
                 traceId: ctx.traceId,
+                summary: `Published event ${event.name}`,
                 payload: event.payload
             });
 
@@ -38,6 +39,7 @@ export class InMemoryEventBus implements EventBusPort {
             const error = err as Error;
             Logger.error(`[EventBus] Failed to publish event: ${event.name}`, {
                 traceId: ctx.traceId,
+                summary: `Failed to publish event ${event.name}: ${error.message}`,
                 error: error.message
             });
             span.recordException(error);

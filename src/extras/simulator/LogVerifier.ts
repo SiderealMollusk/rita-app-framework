@@ -1,9 +1,8 @@
 import * as fs from 'fs';
-import * as path from 'path';
 
 export class LogVerifier {
     static verify(actualLogs: string[], goldenFilePath: string): void {
-        if (!fs.existsSync(goldenFilePath)) {
+        if (!fs.existsSync(goldenFilePath) || process.env.RITA_UPDATE_GOLDEN === 'true') {
             // If golden file doesn't exist, create it (useful for first run)
             fs.writeFileSync(goldenFilePath, actualLogs.join('\n') + '\n');
             console.log(`Golden file created at: ${goldenFilePath}`);

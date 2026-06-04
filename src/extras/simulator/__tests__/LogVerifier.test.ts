@@ -11,6 +11,7 @@ describe('LogVerifier', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
+        delete process.env.RITA_UPDATE_GOLDEN;
     });
 
     it('should create golden file if it does not exist', () => {
@@ -19,6 +20,16 @@ describe('LogVerifier', () => {
         LogVerifier.verify(['log1', 'log2'], 'golden.txt');
 
         expect(mockWriteFn).toHaveBeenCalledWith('golden.txt', 'log1\nlog2\n');
+        expect(mockLogFn).toHaveBeenCalled();
+    });
+
+    it('should update golden file when requested', () => {
+        process.env.RITA_UPDATE_GOLDEN = 'true';
+        mockExistsFn.mockReturnValue(true);
+
+        LogVerifier.verify(['new1', 'new2'], 'golden.txt');
+
+        expect(mockWriteFn).toHaveBeenCalledWith('golden.txt', 'new1\nnew2\n');
         expect(mockLogFn).toHaveBeenCalled();
     });
 

@@ -49,7 +49,10 @@ export class ScenarioRunner {
         for (const step of scenario.steps) {
             switch (step.kind) {
                 case 'wait':
-                    Logger.info(`[Sim: Wait]`, { ms: step.ms });
+                    Logger.info(`[Sim: Wait]`, {
+                        ms: step.ms,
+                        summary: `Simulation waited ${step.ms}ms`
+                    });
                     await this.world.clock.advance(step.ms);
                     break;
                 case 'act':
