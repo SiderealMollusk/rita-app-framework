@@ -1,11 +1,18 @@
 import { RitaClock } from '../domain/RitaClock';
 import { Redactor } from '../security/Redactor';
 
-type LogMeta = Record<string, unknown>;
+export type LogMeta = Record<string, unknown> & {
+    readonly summary?: string;
+};
+
+type MutableLogMeta = Record<string, unknown> & {
+    summary?: string;
+};
 
 export class Logger {
     private static format(level: string, message: string, meta: LogMeta = {}): string {
         const cleanMeta = Redactor.redact(meta) as LogMeta;
+        const metadata: MutableLogMeta = { ...cleanMeta };
         const entry: Record<string, unknown> = {
             timestamp: RitaClock.now().toISOString(),
             level,
@@ -13,23 +20,28 @@ export class Logger {
             traceId: cleanMeta.traceId,
             spanId: cleanMeta.spanId,
             component: cleanMeta.component,
-            metadata: { ...cleanMeta }
+            metadata
         };
+
+        if (cleanMeta.summary) {
+            entry.summary = cleanMeta.summary;
+            delete metadata.summary;
+        }
 
         // If evolution or snapshot are in meta, promote them to top level as per spec
         if (cleanMeta.evolution) {
             entry.evolution = cleanMeta.evolution;
-            delete (entry.metadata as LogMeta).evolution;
+            delete metadata.evolution;
         }
         if (cleanMeta.snapshot) {
             entry.snapshot = cleanMeta.snapshot;
-            delete (entry.metadata as LogMeta).snapshot;
+            delete metadata.snapshot;
         }
 
         // Clean up redundant fields in metadata
-        delete (entry.metadata as LogMeta).traceId;
-        delete (entry.metadata as LogMeta).spanId;
-        delete (entry.metadata as LogMeta).component;
+        delete metadata.traceId;
+        delete metadata.spanId;
+        delete metadata.component;
 
         return JSON.stringify(entry);
     }

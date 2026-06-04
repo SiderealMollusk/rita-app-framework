@@ -68,6 +68,7 @@ export * from './security/HumanReviewGate';
 // Telemetry
 export * from './telemetry/Logger';
 export * from './telemetry/AuditLogger';
+export * from './telemetry/LogTemplate';
 export * from './telemetry/Tracer';
 export * from './telemetry/Span';
 

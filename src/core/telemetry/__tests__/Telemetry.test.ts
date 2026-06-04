@@ -1,6 +1,7 @@
 import { Tracer } from '../Tracer';
 import { Logger } from '../Logger';
 import { AuditLogger } from '../AuditLogger';
+import { LogTemplate } from '../LogTemplate';
 import { ContextFactory } from '../../context/promotion/ContextFactory';
 
 describe('Telemetry', () => {
@@ -67,6 +68,18 @@ describe('Telemetry', () => {
             expect(entry.metadata.component).toBeUndefined();
         });
 
+        it('should promote optional human-readable summaries', () => {
+            Logger.info('machine event', {
+                summary: 'Virgil moved LAB-32 to Human Review',
+                cardId: 'LAB-32'
+            });
+
+            const entry = JSON.parse(logSpy.mock.calls[0][0]);
+            expect(entry.summary).toBe('Virgil moved LAB-32 to Human Review');
+            expect(entry.metadata.summary).toBeUndefined();
+            expect(entry.metadata.cardId).toBe('LAB-32');
+        });
+
         it('should log error with and without meta', () => {
             Logger.error('test error');
             const entry = JSON.parse(errorSpy.mock.calls[0][0]);
@@ -109,12 +122,45 @@ describe('Telemetry', () => {
 
             const entry = JSON.parse(logSpy.mock.calls[0][0]);
             expect(entry.message).toBe('[Audit] plane.card.move');
+            expect(entry.summary).toBe('plane.card.move succeeded on LAB-32');
             expect(entry.traceId).toBe('trace-audit');
             expect(entry.metadata.principal).toBe('virgil');
             expect(entry.metadata.trustLevel).toBe('internal');
             expect(entry.metadata.audit.resource).toBe('LAB-32');
             expect(entry.metadata.audit.outcome).toBe('succeeded');
             expect(entry.metadata.token).toBe('[REDACTED]');
+        });
+
+        it('should allow audit events to provide template or explicit summaries', () => {
+            const ctx = ContextFactory.promoteToInternal(ContextFactory.createExternal('trace-template'), 'virgil');
+
+            AuditLogger.record(ctx, {
+                action: 'affine.page.publish',
+                resource: 'Meeting Digest',
+                outcome: 'allowed',
+                summaryTemplate: '{principal} allowed {action} for {resource}'
+            });
+            AuditLogger.record(ctx, {
+                action: 'plane.task.create',
+                resource: 'LAB-99',
+                outcome: 'denied',
+                summary: 'Blocked task creation until review passes'
+            });
+
+            const templated = JSON.parse(logSpy.mock.calls[0][0]);
+            const explicit = JSON.parse(logSpy.mock.calls[1][0]);
+
+            expect(templated.summary).toBe('virgil allowed affine.page.publish for Meeting Digest');
+            expect(explicit.summary).toBe('Blocked task creation until review passes');
+        });
+    });
+
+    describe('LogTemplate', () => {
+        it('should render missing template values as blanks', () => {
+            expect(LogTemplate.render('{actor} did {action} on {missing}', {
+                actor: 'Virgil',
+                action: 'review'
+            })).toBe('Virgil did review on ');
         });
     });
 });
