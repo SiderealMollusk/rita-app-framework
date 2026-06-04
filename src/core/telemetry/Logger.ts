@@ -1,42 +1,46 @@
 import { RitaClock } from '../domain/RitaClock';
+import { Redactor } from '../security/Redactor';
+
+type LogMeta = Record<string, unknown>;
 
 export class Logger {
-    private static format(level: string, message: string, meta?: any): string {
-        const entry: any = {
+    private static format(level: string, message: string, meta: LogMeta = {}): string {
+        const cleanMeta = Redactor.redact(meta) as LogMeta;
+        const entry: Record<string, unknown> = {
             timestamp: RitaClock.now().toISOString(),
             level,
             message,
-            traceId: meta?.traceId,
-            spanId: meta?.spanId,
-            component: meta?.component,
-            metadata: { ...meta }
+            traceId: cleanMeta.traceId,
+            spanId: cleanMeta.spanId,
+            component: cleanMeta.component,
+            metadata: { ...cleanMeta }
         };
 
         // If evolution or snapshot are in meta, promote them to top level as per spec
-        if (meta?.evolution) {
-            entry.evolution = meta.evolution;
-            delete entry.metadata.evolution;
+        if (cleanMeta.evolution) {
+            entry.evolution = cleanMeta.evolution;
+            delete (entry.metadata as LogMeta).evolution;
         }
-        if (meta?.snapshot) {
-            entry.snapshot = meta.snapshot;
-            delete entry.metadata.snapshot;
+        if (cleanMeta.snapshot) {
+            entry.snapshot = cleanMeta.snapshot;
+            delete (entry.metadata as LogMeta).snapshot;
         }
 
         // Clean up redundant fields in metadata
-        delete entry.metadata.traceId;
-        delete entry.metadata.spanId;
-        delete entry.metadata.component;
+        delete (entry.metadata as LogMeta).traceId;
+        delete (entry.metadata as LogMeta).spanId;
+        delete (entry.metadata as LogMeta).component;
 
         return JSON.stringify(entry);
     }
 
-    static info(message: string, meta?: any): void {
+    static info(message: string, meta?: LogMeta): void {
         console.log(this.format('INFO', message, meta));
     }
-    static error(message: string, meta?: any): void {
+    static error(message: string, meta?: LogMeta): void {
         console.error(this.format('ERROR', message, meta));
     }
-    static debug(message: string, meta?: any): void {
+    static debug(message: string, meta?: LogMeta): void {
         if (process.env.DEBUG) {
             console.debug(this.format('DEBUG', message, meta));
         }

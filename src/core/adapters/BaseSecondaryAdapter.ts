@@ -28,12 +28,13 @@ export abstract class BaseSecondaryAdapter implements SecondaryPort {
             const result = await fn();
             span.end();
             return result;
-        } catch (err: any) {
+        } catch (err: unknown) {
+            const error = err as Error;
             Logger.error(`[SecondaryAdapter: ${this.name}] Operation ${operationName} failed`, {
                 traceId: ctx.traceId,
-                error: err.message
+                error: error.message
             });
-            span.recordException(err);
+            span.recordException(error);
             span.end();
             throw err;
         }

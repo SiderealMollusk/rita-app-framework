@@ -1,5 +1,6 @@
 import { Tracer } from '../Tracer';
 import { Logger } from '../Logger';
+import { AuditLogger } from '../AuditLogger';
 import { ContextFactory } from '../../context/promotion/ContextFactory';
 
 describe('Telemetry', () => {
@@ -43,6 +44,29 @@ describe('Telemetry', () => {
             expect(entry2.message).toBe('no meta');
         });
 
+        it('should promote evolution and snapshot and redact secrets', () => {
+            Logger.info('evolved', {
+                traceId: 'trace-1',
+                component: 'Component',
+                token: 'secret-token',
+                nested: { password: 'secret-password' },
+                evolution: { status: 'READY' },
+                snapshot: { status: 'READY' }
+            });
+
+            const entry = JSON.parse(logSpy.mock.calls[0][0]);
+            expect(entry.traceId).toBe('trace-1');
+            expect(entry.component).toBe('Component');
+            expect(entry.metadata.token).toBe('[REDACTED]');
+            expect(entry.metadata.nested.password).toBe('[REDACTED]');
+            expect(entry.evolution.status).toBe('READY');
+            expect(entry.snapshot.status).toBe('READY');
+            expect(entry.metadata.evolution).toBeUndefined();
+            expect(entry.metadata.snapshot).toBeUndefined();
+            expect(entry.metadata.traceId).toBeUndefined();
+            expect(entry.metadata.component).toBeUndefined();
+        });
+
         it('should log error with and without meta', () => {
             Logger.error('test error');
             const entry = JSON.parse(errorSpy.mock.calls[0][0]);
@@ -69,6 +93,28 @@ describe('Telemetry', () => {
         it('should not log debug when DEBUG env is not set', () => {
             Logger.debug('test debug');
             expect(debugSpy).not.toHaveBeenCalled();
+        });
+
+        it('should record audit events as structured redacted logs', () => {
+            const ctx = ContextFactory.promoteToInternal(ContextFactory.createExternal('trace-audit'), 'virgil');
+
+            AuditLogger.record(ctx, {
+                action: 'plane.card.move',
+                resource: 'LAB-32',
+                outcome: 'succeeded',
+                metadata: {
+                    token: 'secret-token'
+                }
+            });
+
+            const entry = JSON.parse(logSpy.mock.calls[0][0]);
+            expect(entry.message).toBe('[Audit] plane.card.move');
+            expect(entry.traceId).toBe('trace-audit');
+            expect(entry.metadata.principal).toBe('virgil');
+            expect(entry.metadata.trustLevel).toBe('internal');
+            expect(entry.metadata.audit.resource).toBe('LAB-32');
+            expect(entry.metadata.audit.outcome).toBe('succeeded');
+            expect(entry.metadata.token).toBe('[REDACTED]');
         });
     });
 });
