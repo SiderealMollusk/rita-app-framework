@@ -1,19 +1,14 @@
-import { UnitOfWork } from '../ports/UnitOfWorkPort';
+import { TransactionalParticipant, UnitOfWork } from '../ports/UnitOfWorkPort';
 import { UnitOfWorkFactoryPort } from '../ports/UnitOfWorkFactoryPort';
 import { CommandCtx } from '../context/CommandCtx';
 import { CommitCap } from '../context/capabilities/CommitCap';
 import { EventBusPort, DomainEvent } from '../ports/EventBusPort';
 import { BaseCtx } from '../context/BaseCtx';
 
-export interface TransactionalEntity {
-    commit(): Promise<void>;
-    rollback(): Promise<void>;
-}
-
 class UnitOfWorkImpl implements UnitOfWork {
 
     private events: { ctx: BaseCtx, event: DomainEvent }[] = [];
-    private participants: TransactionalEntity[] = [];
+    private participants: TransactionalParticipant[] = [];
 
     constructor(
         private eventBus: EventBusPort | undefined,
@@ -24,7 +19,7 @@ class UnitOfWorkImpl implements UnitOfWork {
         this.events.push({ ctx, event });
     }
 
-    public registerParticipant(participant: TransactionalEntity) {
+    public registerParticipant(participant: TransactionalParticipant) {
         this.participants.push(participant);
     }
 
@@ -41,11 +36,13 @@ class UnitOfWorkImpl implements UnitOfWork {
 
         if (this.eventBus) {
             for (const { ctx, event } of toPublish) {
-                // Remove UoW from context to force actual publication
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                const { uow, ...rest } = ctx as any;
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                await this.eventBus.publish(rest as any, event);
+                const publishCtx: BaseCtx = {
+                    traceId: ctx.traceId,
+                    trustLevel: ctx.trustLevel,
+                    capabilities: ctx.capabilities,
+                    principal: ctx.principal
+                };
+                await this.eventBus.publish(publishCtx, event);
             }
 
         }
@@ -99,5 +96,3 @@ export class InMemoryUnitOfWorkFactory implements UnitOfWorkFactoryPort {
 
 // Backward Compatibility Alias
 export { InMemoryUnitOfWorkFactory as UnitOfWorkFactory };
-
-

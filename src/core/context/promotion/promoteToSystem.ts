@@ -14,9 +14,9 @@ export function promoteToSystem(ctx: InternalCtx): SystemCtx {
         traceId: ctx.traceId,
         trustLevel: TrustLevel.System,
         capabilities: new CapabilityBag([
-            (CommitCap as any)[MINT_COMMIT_SYMBOL](),
-            (RawQueryCap as any)[MINT_RAW_QUERY_SYMBOL](),
-            (AdminCap as any)[MINT_ADMIN_SYMBOL]()
+            CommitCap[MINT_COMMIT_SYMBOL](),
+            RawQueryCap[MINT_RAW_QUERY_SYMBOL](),
+            AdminCap[MINT_ADMIN_SYMBOL]()
         ]),
         principal: ctx.principal
     };

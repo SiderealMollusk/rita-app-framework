@@ -3,7 +3,6 @@ import { InternalCtx } from '../../context/InternalCtx';
 import { TrustLevel } from '../../context/BaseCtx';
 import { DecisionPolicy } from '../../domain/DecisionPolicy';
 import { PolicyToken } from '../../domain/PolicyToken';
-import { Tracer } from '../../telemetry/Tracer';
 
 describe('OperationScope', () => {
     const mockCtx: InternalCtx = {

@@ -12,7 +12,7 @@ export function promoteInternalToCommand(ctx: InternalCtx, uow?: UnitOfWork): Co
         return {
                 traceId: ctx.traceId,
                 trustLevel: TrustLevel.Command,
-                capabilities: new CapabilityBag([(CommitCap as any)[MINT_COMMIT_SYMBOL]()]),
+                capabilities: new CapabilityBag([CommitCap[MINT_COMMIT_SYMBOL]()]),
                 principal: ctx.principal,
                 uow
         };

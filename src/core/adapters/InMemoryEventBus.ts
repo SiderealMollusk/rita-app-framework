@@ -12,8 +12,8 @@ export class InMemoryEventBus implements EventBusPort {
     private handlers = new Map<string, EventHandler[]>();
 
     public async publish(ctx: BaseCtx, event: DomainEvent): Promise<void> {
-        const uow = (ctx as CommandCtx).uow as any;
-        if (uow && typeof uow.registerEvent === 'function') {
+        const uow = (ctx as Partial<CommandCtx>).uow;
+        if (uow) {
             uow.registerEvent(ctx, event);
             return;
         }
@@ -34,12 +34,13 @@ export class InMemoryEventBus implements EventBusPort {
             }
 
             span.end();
-        } catch (err: any) {
+        } catch (err: unknown) {
+            const error = err as Error;
             Logger.error(`[EventBus] Failed to publish event: ${event.name}`, {
                 traceId: ctx.traceId,
-                error: err.message
+                error: error.message
             });
-            span.recordException(err);
+            span.recordException(error);
             span.end();
             throw err;
         }

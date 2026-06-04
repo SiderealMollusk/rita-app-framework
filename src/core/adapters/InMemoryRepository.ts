@@ -9,7 +9,7 @@ import { CommitCap } from '../context/capabilities/CommitCap';
 /**
  * Generic In-Memory Repository for testing and simulation.
  */
-export class InMemoryRepository<T extends BaseEntity<any, any>> extends BaseRepository<T> {
+export class InMemoryRepository<T extends BaseEntity<unknown, string>> extends BaseRepository<T> {
     protected data = new Map<string, T>();
 
     public async getById(ctx: BaseCtx, id: string): Promise<T | null> {
@@ -34,9 +34,8 @@ export class InMemoryRepository<T extends BaseEntity<any, any>> extends BaseRepo
     }
 
     protected async _doSave(ctx: CommandCtx, entity: T): Promise<void> {
-        const uow = ctx.uow as any;
-        if (uow && typeof uow.registerParticipant === 'function') {
-            uow.registerParticipant({
+        if (ctx.uow) {
+            ctx.uow.registerParticipant({
                 commit: async () => { this.data.set(entity.id as string, entity); },
                 rollback: async () => {}
             });
