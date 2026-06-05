@@ -1,6 +1,8 @@
 import { PrimaryPort } from '../ports/PrimaryPort';
 import { ExternalCtx } from '../context/ExternalCtx';
 import { ContextFactory } from '../context/promotion/ContextFactory';
+import { ZodSchema } from 'zod';
+import { validateExternalInput, ValidatedExternalInput } from '../security/ValidatedExternalInput';
 
 /**
  * Base class for all inbound boundaries (HTTP, CLI, Events).
@@ -24,5 +26,14 @@ export abstract class BasePrimaryAdapter implements PrimaryPort {
      */
     protected createExternalCtx(traceId?: string): ExternalCtx {
         return ContextFactory.createExternal(traceId);
+    }
+
+    protected validateExternalInput<T>(
+        ctx: ExternalCtx,
+        schema: ZodSchema<T>,
+        raw: unknown,
+        source = this.name
+    ): ValidatedExternalInput<T> {
+        return validateExternalInput(ctx, schema, raw, source);
     }
 }

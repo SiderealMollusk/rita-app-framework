@@ -46,6 +46,7 @@ export abstract class DecisionPolicy<TTarget extends BaseValueObject<any>, TCont
                 Logger.info(`[Evolution] ${evo.note}`, {
                     traceId: ctx.traceId,
                     component: this.name,
+                    summary: `${this.name} evolved policy target: ${evo.note}`,
                     evolution: evo.changes,
                     snapshot: current._data,
                     reason: evo.note

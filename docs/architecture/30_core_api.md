@@ -89,8 +89,26 @@ RitaClock
 The authoritative time source. Implements `ClockPort`.
 	•	`now()`: Returns the current (possibly simulated) date.
 
+ClockPort
+The read-only time contract. Application and domain code ask for time through
+this port instead of calling `Date.now()` or `new Date()` directly.
+
+SchedulerPort
+The temporal work contract. Runtime code that needs delays, wakeups, retries, or
+flow timers uses this port instead of native `setTimeout`.
+	•	`scheduleTask(callback, options)`: Schedules work by `delayMs` or `dueAt` and
+        returns a `TimerHandle`.
+	•	`cancelScheduledTask(id)`: Cancels pending work.
+	•	`pendingScheduledTasks()`: Returns inspectable snapshots for operator views
+        and deterministic tests.
+	•	`advance(ms, options)`: Advances virtual time and runs due work.
+	•	`runUntilIdle(options)`: Runs scheduled work until the queue is empty, with
+        `maxTasks` guardrails.
+
 SimulatedClock / SimulatedRandom
-Used in tests to ensure 100% deterministic and reproducible execution.
+Used in tests and simulations to ensure 100% deterministic and reproducible
+execution. `SimulatedClock` implements both `ClockPort` and `SchedulerPort` so a
+flow can be replayed under virtual time before it touches external systems.
 
 ⸻
 

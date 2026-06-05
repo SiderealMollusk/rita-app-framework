@@ -1,6 +1,5 @@
 import { RitaId } from '../RitaId';
 import { SimulatedIdGenerator } from '../../adapters/SimulatedIdGenerator';
-import { UuidIdGenerator } from '../../adapters/UuidIdGenerator';
 
 describe('RitaId', () => {
     afterEach(() => {

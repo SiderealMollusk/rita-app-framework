@@ -1,5 +1,4 @@
 import { BaseCtx, TrustLevel } from './BaseCtx';
-import { CapabilityBag } from './CapabilityBag';
 
 /**
  * Represents untrusted input from the outside world.

@@ -30,6 +30,7 @@ export * from './execution/BaseProcessManager';
 
 // Adapters & Ports
 export * from './ports/ClockPort';
+export * from './ports/SchedulerPort';
 export * from './ports/IdGeneratorPort';
 export * from './ports/SecondaryPort';
 export * from './ports/UnitOfWorkPort';
@@ -41,6 +42,7 @@ export * from './adapters/SimulatedIdGenerator';
 export * from './adapters/AdminRepository';
 export * from './adapters/UnitOfWork';
 export * from './adapters/BasePrimaryAdapter';
+export * from './adapters/ReviewGatedSecondaryAdapter';
 export * from './adapters/InMemoryEventBus';
 export * from './adapters/InMemoryRepository';
 
@@ -60,9 +62,14 @@ export * from './errors/UnauthorizedError';
 export * from './errors/ForbiddenError';
 export * from './errors/DependencyFailureError';
 export * from './validation/Schema';
+export * from './security/Redactor';
+export * from './security/ValidatedExternalInput';
+export * from './security/HumanReviewGate';
 
 // Telemetry
 export * from './telemetry/Logger';
+export * from './telemetry/AuditLogger';
+export * from './telemetry/LogTemplate';
 export * from './telemetry/Tracer';
 export * from './telemetry/Span';
 

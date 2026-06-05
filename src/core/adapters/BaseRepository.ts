@@ -7,11 +7,11 @@ import { BaseEntity } from '../domain/BaseEntity';
 /**
  * Parameterized persistence adapter with safety gates.
  */
-export abstract class BaseRepository<T extends BaseEntity<any, any>> extends BaseSecondaryAdapter {
+export abstract class BaseRepository<T extends BaseEntity<unknown, TId>, TId = string> extends BaseSecondaryAdapter {
     /**
      * Reads are allowed with any context.
      */
-    public abstract getById(ctx: BaseCtx, id: any): Promise<T | null>;
+    public abstract getById(ctx: BaseCtx, id: TId): Promise<T | null>;
 
     /**
      * Writes require CommandCtx (which implies CommitCap).

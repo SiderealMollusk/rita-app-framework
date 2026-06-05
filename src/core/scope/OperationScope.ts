@@ -2,7 +2,6 @@ import { BaseCtx } from '../context/BaseCtx';
 
 import { UnitOfWork } from '../ports/UnitOfWorkPort';
 import { PolicyToken, MINT_SYMBOL } from '../domain/PolicyToken';
-import { DecisionPolicy } from '../domain/DecisionPolicy';
 import { Tracer } from '../telemetry/Tracer';
 
 /**
@@ -48,7 +47,7 @@ export class OperationScope {
      * Nested UoWs are banned, so we share the single UoW down the stack.
      */
     fork(operationName: string): OperationScope {
-        const subSpan = Tracer.startSpan(operationName, this.context);
+        Tracer.startSpan(operationName, this.context);
         // Note: In real impl, we'd update context.traceId/spanId here.
         // For simulation, we assume context is reused but traced via Span.
 
@@ -59,10 +58,9 @@ export class OperationScope {
     /**
      * The ONLY way to obtain a PolicyToken.
      */
-    authorize<T>(policy: DecisionPolicy<any, any>, action: (token: PolicyToken) => T): T {
+    authorize<T>(_policy: object, action: (token: PolicyToken) => T): T {
         // Future: Check policy.isAllowed(this.context.principal)
-        const token = (PolicyToken as any)[MINT_SYMBOL]();
+        const token = PolicyToken[MINT_SYMBOL]();
         return action(token);
     }
 }
-

@@ -1,9 +1,7 @@
 import { BaseComponent } from '../BaseComponent';
-import { BaseUseCase } from '../BaseUseCase';
 import { QueryUseCase } from '../QueryUseCase';
 import { CommandUseCase } from '../CommandUseCase';
 import { ContextFactory } from '../../context/promotion/ContextFactory';
-import { TrustLevel } from '../../context/BaseCtx';
 
 class MockComponent extends BaseComponent<string, string> {
     protected async _run(ctx: any, input: string): Promise<string> {

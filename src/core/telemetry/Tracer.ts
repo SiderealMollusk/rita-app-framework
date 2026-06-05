@@ -7,7 +7,7 @@ export class Tracer {
         return {
             traceId: ctx.traceId,
             end: () => {},
-            recordException: (err) => {}
+            recordException: (_err) => {}
         };
     }
 }

@@ -9,10 +9,10 @@ export abstract class AdminRepository extends BaseSecondaryAdapter {
     /**
      * Raw query execution. Highly privileged.
      */
-    protected async executeRaw<T>(ctx: SystemCtx, query: string, params: any[] = []): Promise<T> {
+    protected async executeRaw<T>(ctx: SystemCtx, query: string, params: unknown[] = []): Promise<T> {
         ctx.capabilities.require(RawQueryCap);
         return this.safeExecute(ctx, 'rawQuery', () => this._doExecuteRaw<T>(ctx, query, params));
     }
 
-    protected abstract _doExecuteRaw<T>(ctx: SystemCtx, query: string, params: any[]): Promise<T>;
+    protected abstract _doExecuteRaw<T>(ctx: SystemCtx, query: string, params: unknown[]): Promise<T>;
 }

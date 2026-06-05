@@ -1,7 +1,6 @@
 import { BaseUseCase } from './BaseUseCase';
 import { BaseComponent } from './BaseComponent';
 import { ContextFactory } from '../context/promotion/ContextFactory';
-import { InternalCtx } from '../context/InternalCtx';
 
 /**
  * Read-only Use Case.

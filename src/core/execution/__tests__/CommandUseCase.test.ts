@@ -4,7 +4,7 @@ import { UnitOfWorkPort } from '../../ports/UnitOfWorkPort';
 import { UnitOfWork } from '../../ports/UnitOfWorkPort';
 
 class ThrowingComponent extends BaseComponent<any, any> {
-    public async _run(input: any) {
+    public async _run(_input: any) {
         throw new Error("Boom");
     }
 }

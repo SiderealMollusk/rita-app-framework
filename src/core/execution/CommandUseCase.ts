@@ -1,7 +1,6 @@
 import { BaseUseCase } from './BaseUseCase';
 import { BaseComponent } from './BaseComponent';
 import { ContextFactory } from '../context/promotion/ContextFactory';
-import { CommandCtx } from '../context/CommandCtx';
 import { UnitOfWorkPort } from '../ports/UnitOfWorkPort';
 
 /**

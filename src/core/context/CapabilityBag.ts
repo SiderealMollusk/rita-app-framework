@@ -14,6 +14,12 @@ export abstract class Capability {
     }
 }
 
+type CapabilityType<T extends Capability> = {
+    readonly prototype: T;
+    readonly name: string;
+    isAuthorized?: (cap: unknown) => cap is T;
+};
+
 /**
  * A container for unforgeable authority tokens.
  */
@@ -27,9 +33,9 @@ export class CapabilityBag {
     /**
      * Checks if the bag contains a capability of the given type.
      */
-    public has<T extends Capability>(type: Function & { prototype: T, isAuthorized?: (cap: any) => cap is T }): boolean {
+    public has<T extends Capability>(type: CapabilityType<T>): boolean {
         for (const cap of this.capabilities) {
-            if (cap instanceof type) {
+            if (Object.prototype.isPrototypeOf.call(type.prototype, cap)) {
                 if (type.isAuthorized && !type.isAuthorized(cap)) continue;
                 return true;
             }
@@ -40,13 +46,13 @@ export class CapabilityBag {
     /**
      * Returns the capability of the given type, or throws if missing.
      */
-    public require<T extends Capability>(type: Function & { prototype: T, isAuthorized?: (cap: any) => cap is T }): T {
+    public require<T extends Capability>(type: CapabilityType<T>): T {
         for (const cap of this.capabilities) {
-            if (cap instanceof type) {
+            if (Object.prototype.isPrototypeOf.call(type.prototype, cap)) {
                 if (type.isAuthorized && !type.isAuthorized(cap)) continue;
                 return cap as T;
             }
         }
-        throw new Error(`Missing required capability: ${(type as any).name}`);
+        throw new Error(`Missing required capability: ${type.name}`);
     }
 }

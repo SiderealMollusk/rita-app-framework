@@ -30,6 +30,17 @@ describe('StartCookingL3', () => {
         const sysCtx = ContextFactory.createSystem();
         let ticket = await repo.getById(sysCtx, ticketId);
         expect(ticket?._data.status).toBe('COOKING');
+        expect(clock.pendingScheduledTasks()).toEqual([
+            expect.objectContaining({
+                name: 'complete-kitchen-item',
+                owner: 'StartCookingL3',
+                delayMs: 20 * 60 * 1000,
+                metadata: {
+                    ticketId,
+                    itemName: 'Steak'
+                }
+            })
+        ]);
 
         // Fast forward 10 mins
         await clock.advance(600000);
@@ -53,7 +64,7 @@ describe('StartCookingL3', () => {
         expect(ticket?._data.status).toBe('COMPLETED');
     });
 
-    it('should not schedule if clock does not support it', async () => {
+    it('should require a scheduler-capable clock', async () => {
         const repo2 = new InMemoryRepository<KitchenTicket>();
         const uow2 = new UnitOfWorkFactory();
         const policy2 = new KitchenPolicy();
@@ -65,7 +76,7 @@ describe('StartCookingL3', () => {
         const placeOrder2 = new PlaceOrder(repo2, uow2, idGen2);
         const ticketId = await placeOrder2.run({ item: 'Burger' });
 
-        await expect(startCooking2.run({ ticketId })).resolves.not.toThrow();
+        await expect(startCooking2.run({ ticketId })).rejects.toThrow('scheduleTask is not a function');
     });
 
     it('should throw if ticket not found', async () => {
@@ -73,5 +84,3 @@ describe('StartCookingL3', () => {
             .rejects.toThrow('KitchenTicket with ID missing-id not found');
     });
 });
-
-

@@ -30,7 +30,12 @@ export class SimulationWorldImpl implements SimulationWorld {
     }
 
     public async dispatch(actor: string, intent: string, payload: any): Promise<any> {
-        Logger.info(`[Sim: Act]`, { actor, intent, payload });
+        Logger.info(`[Sim: Act]`, {
+            actor,
+            intent,
+            payload,
+            summary: `${actor} performed ${intent}`
+        });
         const useCase = this.useCases.get(intent);
         if (!useCase) throw new Error(`UseCase not found: ${intent}`);
 

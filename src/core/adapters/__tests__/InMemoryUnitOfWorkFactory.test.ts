@@ -1,6 +1,5 @@
 import { InMemoryUnitOfWorkFactory } from '../UnitOfWork'; // Assuming export in UnitOfWork.ts
 import { ContextFactory } from '../../context/promotion/ContextFactory';
-import { CommitCap } from '../../context/capabilities/CommitCap';
 import { CapabilityBag } from '../../context/CapabilityBag';
 
 describe('InMemoryUnitOfWorkFactory', () => {

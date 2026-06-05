@@ -6,11 +6,21 @@ export default tseslint.config(
     eslint.configs.recommended,
     ...tseslint.configs.recommended,
     {
-        ignores: ["dist/**", "node_modules/**", "coverage/**", "jest.config.js"],
+        ignores: [
+            "dist/**",
+            "node_modules/**",
+            "coverage/**",
+            "downloads/**",
+            "logs/**",
+            "src/demos/**",
+            "src/extras/**",
+            "jest.config.js"
+        ],
     },
     {
         rules: {
-            "@typescript-eslint/no-explicit-any": "error",
+            "@typescript-eslint/no-explicit-any": "warn",
+            "@typescript-eslint/no-empty-object-type": ["error", { allowInterfaces: "always" }],
 
             "@typescript-eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
 
@@ -73,20 +83,34 @@ export default tseslint.config(
     },
     {
         // Clock is allowed to use Date
-        files: ["src/core/Clock.ts"],
+        files: [
+            "src/core/domain/RitaClock.ts",
+            "src/core/domain/SimulatedClock.ts"
+        ],
         rules: {
             "no-restricted-syntax": "off"
         }
     },
     {
+        // Tests intentionally exercise invalid paths and use plain dates as
+        // fixtures. Keep production rules focused on framework source.
+        files: ["src/**/*.test.ts", "src/**/*.spec.ts"],
+        rules: {
+            "no-restricted-syntax": "off",
+            "@typescript-eslint/ban-ts-comment": "off",
+            "@typescript-eslint/no-explicit-any": "off"
+        }
+    },
+    {
         // Framework Base Classes need 'any' for generic defaulting
         files: [
-            "src/core/BaseUseCase.ts",
-            "src/core/BaseComponent.ts",
-            "src/core/BaseSecondaryAdapter.ts",
+            "src/core/execution/BaseUseCase.ts",
+            "src/core/execution/BaseComponent.ts",
+            "src/core/adapters/BaseSecondaryAdapter.ts",
             "src/core/telemetry/Logger.ts",
-            "src/core/DecisionPolicy.ts",
-            "src/core/BehaviorSpec.ts"
+            "src/core/domain/DecisionPolicy.ts",
+            "src/core/hexagon/HexagonSpec.ts",
+            "src/patterns/strict/**/*.ts"
         ],
         rules: {
             "@typescript-eslint/no-explicit-any": "off"

@@ -3,6 +3,8 @@ import { BaseCtx } from '../context/BaseCtx';
 export interface DomainEvent {
     readonly name: string;
     readonly timestamp: Date;
+    // Domain events carry app-specific envelopes; concrete flows can specialize locally.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     readonly payload: any;
 }
 

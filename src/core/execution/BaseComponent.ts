@@ -24,17 +24,28 @@ export abstract class BaseComponent<TIn, TOut> {
         const span = Tracer.startSpan(`[Component] ${this.name}`, ctx);
 
         try {
-            Logger.info(`[Component: Start]`, { traceId: ctx.traceId, component: this.name });
+            Logger.info(`[Component: Start]`, {
+                traceId: ctx.traceId,
+                component: this.name,
+                summary: `${this.name} started`
+            });
             const result = await this._run(ctx, input);
-            Logger.info(`[Component: End]`, { traceId: ctx.traceId, component: this.name });
+            Logger.info(`[Component: End]`, {
+                traceId: ctx.traceId,
+                component: this.name,
+                summary: `${this.name} completed`
+            });
             span.end();
             return result;
         } catch (err: any) {
             Logger.error(`[Component: Error]`, {
                 traceId: ctx.traceId,
                 component: this.name,
+                summary: `${this.name} failed: ${err.message}`,
                 error: err.message,
-                stack: err.stack
+                details: {
+                    stack: err.stack
+                }
             });
             span.recordException(err);
             span.end();

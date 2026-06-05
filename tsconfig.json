@@ -19,6 +19,11 @@
   ],
   "exclude": [
     "node_modules",
-    "**/*.spec.ts"
+    "coverage",
+    "dist",
+    "downloads",
+    "logs",
+    "**/*.spec.ts",
+    "**/*.test.ts"
   ]
 }

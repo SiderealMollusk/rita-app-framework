@@ -6,14 +6,14 @@ import { ContextFactory } from '../../context/promotion/ContextFactory';
 
 class MockProjector extends BaseProjector<DomainEvent> {
     public runCalled = false;
-    protected async _run(ctx: BaseCtx, event: DomainEvent): Promise<void> {
+    protected async _run(_ctx: BaseCtx, _event: DomainEvent): Promise<void> {
         this.runCalled = true;
     }
 }
 
 class MockProcessManager extends BaseProcessManager<DomainEvent> {
     public runCalled = false;
-    protected async _run(ctx: BaseCtx, event: DomainEvent): Promise<void> {
+    protected async _run(_ctx: BaseCtx, _event: DomainEvent): Promise<void> {
         this.runCalled = true;
     }
 }

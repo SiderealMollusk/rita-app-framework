@@ -37,6 +37,7 @@ export abstract class BaseUseCase<TInput, TOutput> {
         } catch (err: any) {
             Logger.error(`[UseCase Boundary: ${this.name}] Failed to execute ${component.constructor.name}`, {
                 traceId: ctx.traceId,
+                summary: `${this.name} failed while executing ${component.constructor.name}: ${err.message}`,
                 error: err.message
             });
             span.recordException(err);
