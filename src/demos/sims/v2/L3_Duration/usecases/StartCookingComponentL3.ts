@@ -1,4 +1,4 @@
-import { BaseComponent, CommandCtx, NotFoundError, InternalCtx, ClockPort } from '../../../../../core';
+import { BaseComponent, CommandCtx, NotFoundError, InternalCtx, SchedulerPort } from '../../../../../core';
 import { KitchenPolicy } from '../../L1_Atomic/domain/KitchenPolicy';
 import { CompleteItem } from '../../L1_Atomic/usecases/CompleteItem';
 
@@ -10,7 +10,7 @@ export class StartCookingComponentL3 extends BaseComponent<StartCookingInputL3, 
     constructor(
         private repo: any,
         private policy: KitchenPolicy,
-        private clock: ClockPort,
+        private scheduler: SchedulerPort,
         private completeItemUseCase: CompleteItem
     ) {
         super();
@@ -26,14 +26,20 @@ export class StartCookingComponentL3 extends BaseComponent<StartCookingInputL3, 
         // Schedule completion for each item
         for (const item of evolvedTicket._data.items) {
             const delay = this.getCookingDuration(item._data.name);
-            if (this.clock.schedule) {
-                this.clock.schedule(async () => {
-                    await this.completeItemUseCase.run({
-                        ticketId: input.ticketId,
-                        itemName: item._data.name
-                    }, 'System:Clock');
-                }, delay);
-            }
+            this.scheduler.scheduleTask(async () => {
+                await this.completeItemUseCase.run({
+                    ticketId: input.ticketId,
+                    itemName: item._data.name
+                }, 'System:Clock');
+            }, {
+                delayMs: delay,
+                name: 'complete-kitchen-item',
+                owner: 'StartCookingL3',
+                metadata: {
+                    ticketId: input.ticketId,
+                    itemName: item._data.name
+                }
+            });
         }
     }
 

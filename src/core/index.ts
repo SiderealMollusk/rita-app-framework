@@ -30,6 +30,7 @@ export * from './execution/BaseProcessManager';
 
 // Adapters & Ports
 export * from './ports/ClockPort';
+export * from './ports/SchedulerPort';
 export * from './ports/IdGeneratorPort';
 export * from './ports/SecondaryPort';
 export * from './ports/UnitOfWorkPort';

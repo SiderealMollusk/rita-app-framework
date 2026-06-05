@@ -10,13 +10,23 @@
 
 These utilities are the foundation of the simulation, ensuring all runs are completely reproducible.
 
-### A. The Virtual Clock (`SimulatedClock` implements `ClockPort`)
+### A. The Virtual Clock (`SimulatedClock` implements `ClockPort` and `SchedulerPort`)
 
 **Role:** Replaces system time. The domain never accesses `Date.now()` directly.
+Runtime code never reaches for native `setTimeout` when behavior needs to be
+replayable or inspectable.
 
 **Capabilities:**
 *   **Tick-based:** Time advances only when explicitly commanded (`clock.advance(5000)`).
-*   **Scheduler:** Allows registering callbacks for future ticks. This drives "cooking times", "timeouts", and Policy re-evaluations.
+*   **Scheduler:** Allows registering callbacks for future ticks. This drives "cooking times", "timeouts", retries, backoff, and Policy re-evaluations.
+*   **Handles:** Scheduled tasks return `TimerHandle`s so flow runtimes can cancel
+    pending work without guessing.
+*   **Snapshots:** Pending tasks expose `id`, `name`, `owner`, `dueAt`,
+    `priority`, `sequence`, and metadata for operator UIs and provenance graphs.
+*   **Deterministic ordering:** Tasks due at the same time run by priority and
+    then by schedule order.
+*   **Guardrails:** `advance()` and `runUntilIdle()` accept `maxTasks` to stop
+    runaway zero-delay loops.
 
 ### B. The Randomness Provider (`SimulatedRandom` implements `RandomPort`)
 
@@ -62,6 +72,9 @@ The Harness acts as a Secondary Adapter, subscribing to the domain outputs and m
 
 **Harness Requirement:** `Clock-Driven Scheduler`.
 The Harness must process a "Pending Job Queue" whenever `clock.advance()` is called.
+The queue must be inspectable before and after advancement so tests can assert
+that a flow is waiting on the right timer, owned by the right runtime component,
+before it is allowed to produce an external side effect.
 
 **Scenario:**
 1.  Initiate Process: Step A (requires 20m) + Step B (requires 5m).

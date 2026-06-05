@@ -10,11 +10,19 @@ All "laws of physics" in the simulation are governed by injectable ports:
 - **`SimulatedRandom`**: A seeded pseudo-random number generator.
 - **`SimulatedIdGenerator`**: Produces predictable IDs (e.g., `ticket-1`, `ticket-2`).
 
+`SimulatedClock` implements both `ClockPort` and `SchedulerPort`. Use `ClockPort`
+when code only needs to know what time it is; use `SchedulerPort` when code
+needs delays, wakeups, retry timers, cancellation, or inspectable pending work.
+Scheduled tasks can carry names, owners, priority, and metadata so simulator logs
+and future operator UIs can explain what the runtime is waiting for.
+
 ### 2. Synchronicity
 All operations in the simulator are synchronous or resolve immediately using microtask flushing. This ensures that a scenario execution is perfectly reproducible.
 
 ### 3. Settle / Come to Rest
 After every action (`act` step), the simulator calls `world.settle()`. This method drains all 0ms scheduled tasks and microtasks, ensuring the system reaches a stable state before the next step or assertion.
+Longer waits remain explicit scenario steps. This keeps temporal behavior
+reviewable instead of hidden in real wall-clock delays.
 
 ## How to Run Simulations
 
